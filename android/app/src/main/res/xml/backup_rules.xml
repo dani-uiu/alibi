@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower. Saved places can include private addresses (e.g. "Home"),
+     so they are kept out of cloud backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="custom_locations_prefs.xml" />
+</full-backup-content>

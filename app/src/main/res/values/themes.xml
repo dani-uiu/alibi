@@ -1,4 +1,0 @@
-<resources>
-    <style name="Theme.Alibi" parent="Theme.MaterialComponents.Light" />
-    <style name="Theme.Trace" parent="Theme.Alibi" />
-</resources>
