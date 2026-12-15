@@ -12,11 +12,18 @@
   - Spoof your location to any coordinate worldwide with one tap or by entering precise latitude and longitude.
 
   **Smart Drive Mode**
-  - Emulates realistic vehicular dynamics using OSRM driving routes.
-  - Automatically simulates acceleration, deceleration at traffic lights and major intersections, highway cruising, and cornering speed reduction.
+  - Builds a physical speed profile for every leg from OSRM road speeds and turn-by-turn junction data.
+  - Brakes early for curves (speed from road curvature), slows for turns and roundabouts, and stops at junctions that likely have a red light or stop sign, for a realistic time.
+  - Acceleration fades at higher speeds like a real engine; every trip gets its own driver (pace, braking, cornering), plus occasional urban traffic.
 
   **Smart Walk Mode**
-  - Simulates natural human walking behavior with realistic stride variation, lateral gait sway (~0.3m amplitude), street crosswalk pauses, and micro-pauses (e.g., checking phone, waiting at intersections).
+  - Each walk has its own preferred pace with gentle variation, slower corners, and waits at crossings with lights followed by a brisker crossing.
+  - Random short pauses (phone, shop windows) and a natural sideways drift instead of walking the center line.
+
+  **Wander Mode**
+  - Moves around inside a circular area you pick, on and off, for as long as you like.
+  - Styles: **Home** (room to room with long stays), **Store** (up and down aisles, stopping at shelves) and **Outdoors** (a relaxed stroll with the odd sit-down).
+  - Indoor styles also report indoor-like GPS: lower accuracy that drifts a few meters.
 
   **Multi-Stop Route Simulation**
   - Plan complex routes with unlimited waypoints and custom per-leg travel modes (Car, Walking, or Direct Line).
@@ -27,6 +34,9 @@
 
   **Screen-Off Background Reliability**
   - Built with an Android Foreground Service and Partial WakeLock management, ensuring continuous, uninterrupted location spoofing even when the device screen is off or the app is in the background.
+
+  **Settings**
+  - Theme (automatic, light or dark), wallpaper colors on Android 12+, dark map, Smart pace by default and realistic GPS noise on or off. Open them from the ⋮ menu.
 
   **Nominatim Place Search & Custom Favorites**
   - Search global places and addresses using OpenStreetMap's Nominatim geocoding service.
@@ -49,7 +59,7 @@
 ##  Architecture & Project Structure
 
 ```
-app/src/main/java/com/alibi/spoofer/
+android/app/src/main/java/com/alibi/spoofer/
 ├── MainActivity.kt                  # Entry point: sets the Compose content
 ├── Drawables.kt                     # Canvas-drawn map marker icons
 ├── service/
@@ -98,7 +108,7 @@ How a route plays: the ViewModel builds a `SimulatedRoute` (one point per second
 1. **Clone the Repository:**
    ```bash
    git clone https://github.com/dani-uiu/alibi.git
-   cd alibi
+   cd alibi/android
    ```
 
 2. **Enable Developer Options on Android Device:**
@@ -110,7 +120,7 @@ How a route plays: the ViewModel builds a `SimulatedRoute` (one point per second
    ```bash
    ./gradlew clean assembleDebug testDebugUnitTest
    ```
-   Or open the project in Android Studio and click **Run 'app'** (`Shift + F10`).
+   Or open the `android/` folder in Android Studio and click **Run 'app'** (`Shift + F10`).
 
 ---
 
