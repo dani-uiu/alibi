@@ -1,0 +1,15 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "shouldTranslate" : false
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Alibi shows where iOS thinks the iPhone is, so you can check that the simulated location is working." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Alibi muestra dónde cree iOS que está el iPhone, para que compruebes que la ubicación simulada funciona." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

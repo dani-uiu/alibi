@@ -3,6 +3,7 @@
 Run from an empty folder: python make_icon.py
 Outputs icon.svg, icon-mono.svg and ic_launcher_{foreground,background,monochrome}.xml;
 copy the XML files to android/app/src/main/res/drawable/.
+The iOS icon is rendered from icon.svg by ios/tools/make_icon.py.
 """
 import math, sys
 # Geometry on Android's 108x108 adaptive-icon grid (safe zone: r=33 circle at 54,54)

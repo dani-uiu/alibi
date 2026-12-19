@@ -44,6 +44,28 @@
 
 ---
 
+##  iPhone (early preview)
+
+iOS doesn't let an app change the location of the phone it runs on, so the iPhone version is two parts:
+
+- **The Alibi iOS app** (`ios/`): the same map, search, routes, Smart pace and wander zones, written in Swift/SwiftUI.
+- **`alibi-bridge`** (`bridge/`): a small Python program on a Raspberry Pi Zero 2 W (or any computer) plugged into the iPhone's USB-C/Lightning port. It receives the plan from the app over the cable and feeds it to the iPhone through Apple's developer location-simulation service, the same one Xcode uses.
+
+The iPhone needs Developer Mode turned on. See [`ios/README.md`](ios/README.md) and [`bridge/README.md`](bridge/README.md).
+
+---
+
+##  Repository Layout
+
+```
+android/   Android app (Gradle project: open this folder in Android Studio)
+ios/       iOS app: AlibiCore (Swift package, shared logic + tests) and the SwiftUI app
+bridge/    alibi-bridge, the Raspberry Pi / computer side for the iPhone
+docs/      Icon sources and the app <-> bridge protocol
+```
+
+---
+
 ##  Open Source Tech Stack
 
 - **Language:** 100% [Kotlin](https://kotlinlang.org/)

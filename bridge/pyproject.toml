@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alibi-bridge"
+version = "0.1.0"
+description = "Drives simulated location on a USB-connected iPhone for the Alibi app."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["pymobiledevice3>=11.61"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+alibi-bridge = "alibi_bridge.cli:main"
+
+[tool.setuptools]
+packages = ["alibi_bridge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
