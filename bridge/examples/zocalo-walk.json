@@ -1,0 +1,11 @@
+{
+  "comment": "Hand-written walk around Mexico City's Zocalo. Play with: alibi-bridge play examples/zocalo-walk.json --speed 5",
+  "points": [
+    19.43260, -99.13320,
+    19.43350, -99.13300,
+    19.43365, -99.13180,
+    19.43270, -99.13160,
+    19.43260, -99.13320
+  ],
+  "holds": [[2, 20]]
+}

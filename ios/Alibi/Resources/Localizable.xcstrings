@@ -1,0 +1,899 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ · about %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · unos %2$@"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "%lld km/h": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld km/h"
+          }
+        }
+      }
+    },
+    "A relaxed stroll around the area with the occasional stop.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un paseo tranquilo por la zona con alguna parada ocasional."
+          }
+        }
+      }
+    },
+    "Area size: %lld m": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño del área: %lld m"
+          }
+        }
+      }
+    },
+    "Arrived": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llegaste"
+          }
+        }
+      }
+    },
+    "Bridge connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puente conectado"
+          }
+        }
+      }
+    },
+    "Bridge connected, preparing iPhone…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puente conectado, preparando el iPhone…"
+          }
+        }
+      }
+    },
+    "Bridge problem": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problema con el puente"
+          }
+        }
+      }
+    },
+    "Calculating route…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculando ruta…"
+          }
+        }
+      }
+    },
+    "Can't listen for the bridge": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede esperar al puente"
+          }
+        }
+      }
+    },
+    "Car": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar"
+          }
+        }
+      }
+    },
+    "Clear search": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar búsqueda"
+          }
+        }
+      }
+    },
+    "Collapse panel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraer panel"
+          }
+        }
+      }
+    },
+    "Connect the bridge first (see How to connect).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero conecta el puente (consulta Cómo conectar)."
+          }
+        }
+      }
+    },
+    "Connect the iPhone by USB, unlock it and tap Trust.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta el iPhone por USB, desbloquéalo y toca Confiar."
+          }
+        }
+      }
+    },
+    "Couldn't calculate the route.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo calcular la ruta."
+          }
+        }
+      }
+    },
+    "Couldn't find a road route for some legs; using a straight line there.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró una ruta por calles para algunos tramos; ahí se usa una línea recta."
+          }
+        }
+      }
+    },
+    "Couldn't open the developer connection": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir la conexión de desarrollador"
+          }
+        }
+      }
+    },
+    "Couldn't prepare developer tools": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron preparar las herramientas de desarrollador"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "Dropped pin": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcador"
+          }
+        }
+      }
+    },
+    "Every time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada vez"
+          }
+        }
+      }
+    },
+    "Expand panel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandir panel"
+          }
+        }
+      }
+    },
+    "Following the route": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiendo la ruta"
+          }
+        }
+      }
+    },
+    "Help": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda"
+          }
+        }
+      }
+    },
+    "Holding a fixed location": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En una ubicación fija"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa"
+          }
+        }
+      }
+    },
+    "How to connect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo conectar"
+          }
+        }
+      }
+    },
+    "Install alibi-bridge on the Pi or computer (see bridge/README.md).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala alibi-bridge en la Pi o en la computadora (consulta bridge/README.md)."
+          }
+        }
+      }
+    },
+    "iOS doesn't let apps change the location of the phone they run on. Alibi plans the trip; a small computer on the USB cable (a Raspberry Pi Zero 2 W, or any computer) tells the iPhone where it is, using Apple's developer location tools.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS no deja que una app cambie la ubicación del teléfono en el que se ejecuta. Alibi planea el recorrido; una pequeña computadora conectada al cable USB (una Raspberry Pi Zero 2 W, o cualquier computadora) le indica al iPhone dónde está, con las herramientas de ubicación para desarrolladores de Apple."
+          }
+        }
+      }
+    },
+    "Line": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea"
+          }
+        }
+      }
+    },
+    "Lost the iPhone; retrying": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se perdió el iPhone; reintentando"
+          }
+        }
+      }
+    },
+    "Mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más"
+          }
+        }
+      }
+    },
+    "Move down": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajar"
+          }
+        }
+      }
+    },
+    "Move up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subir"
+          }
+        }
+      }
+    },
+    "Moves between a few rooms and stays a while in each, like a normal day at home.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se mueve entre algunas habitaciones y se queda un rato en cada una, como un día normal en casa."
+          }
+        }
+      }
+    },
+    "No places found": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron lugares"
+          }
+        }
+      }
+    },
+    "No wait": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin espera"
+          }
+        }
+      }
+    },
+    "Once": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola vez"
+          }
+        }
+      }
+    },
+    "Open Alibi. The status turns green when the bridge is ready.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Alibi. El estado se pone verde cuando el puente está listo."
+          }
+        }
+      }
+    },
+    "Outdoors": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al aire libre"
+          }
+        }
+      }
+    },
+    "Pick a place, a route or a wander zone, and start.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un lugar, una ruta o un área para deambular, e inicia."
+          }
+        }
+      }
+    },
+    "Plug in the Pi (or a computer running alibi-bridge).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta la Pi (o una computadora con alibi-bridge)."
+          }
+        }
+      }
+    },
+    "Plug the iPhone into the Pi (or run `alibi-bridge serve` on the computer).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta el iPhone a la Pi (o ejecuta `alibi-bridge serve` en la computadora)."
+          }
+        }
+      }
+    },
+    "Realistic GPS jitter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variación de GPS realista"
+          }
+        }
+      }
+    },
+    "Remove stop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar parada"
+          }
+        }
+      }
+    },
+    "Retry": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        }
+      }
+    },
+    "Route": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta"
+          }
+        }
+      }
+    },
+    "Search isn't available right now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La búsqueda no está disponible en este momento"
+          }
+        }
+      }
+    },
+    "Search places or paste coordinates": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca lugares o pega coordenadas"
+          }
+        }
+      }
+    },
+    "Smart": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inteligente"
+          }
+        }
+      }
+    },
+    "Smart pace": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritmo inteligente"
+          }
+        }
+      }
+    },
+    "Speeds adapt to the road instead of staying fixed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La velocidad se adapta a la vía en lugar de ser fija"
+          }
+        }
+      }
+    },
+    "Start route": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar ruta"
+          }
+        }
+      }
+    },
+    "Starting…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciando…"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener"
+          }
+        }
+      }
+    },
+    "Stop options": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de la parada"
+          }
+        }
+      }
+    },
+    "Stopped": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detenido"
+          }
+        }
+      }
+    },
+    "Stopping in Alibi returns the iPhone to its real location. Restarting the iPhone always does.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al detener en Alibi, el iPhone vuelve a su ubicación real. Reiniciar el iPhone también lo hace siempre."
+          }
+        }
+      }
+    },
+    "Store": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienda"
+          }
+        }
+      }
+    },
+    "Style": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilo"
+          }
+        }
+      }
+    },
+    "Tap the map or search for a place to choose where the iPhone should be.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el mapa o busca un lugar para elegir dónde debe estar el iPhone."
+          }
+        }
+      }
+    },
+    "Tap the map or search to add stops. Add at least two.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el mapa o busca para agregar paradas. Agrega al menos dos."
+          }
+        }
+      }
+    },
+    "Tap the map or search to set the center of the area, then choose how to move around in it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el mapa o busca para fijar el centro del área y luego elige cómo moverte dentro de ella."
+          }
+        }
+      }
+    },
+    "Tap Trust on the iPhone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca Confiar en el iPhone"
+          }
+        }
+      }
+    },
+    "Teleport": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punto"
+          }
+        }
+      }
+    },
+    "Teleport here": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teletransportar aquí"
+          }
+        }
+      }
+    },
+    "The bridge can't see this iPhone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El puente no ve este iPhone"
+          }
+        }
+      }
+    },
+    "The bridge keeps playing while it's disconnected.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El puente sigue reproduciendo mientras está desconectado."
+          }
+        }
+      }
+    },
+    "The bridge speaks a different protocol version. Update the app and the bridge.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El puente usa otra versión del protocolo. Actualiza la app y el puente."
+          }
+        }
+      }
+    },
+    "The search took too long. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La búsqueda tardó demasiado. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Too many searches. Wait a moment and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiadas búsquedas. Espera un momento e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Travel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desplazamiento"
+          }
+        }
+      }
+    },
+    "Turn on Developer Mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa el Modo de desarrollador"
+          }
+        }
+      }
+    },
+    "Turn on Developer Mode: Settings › Privacy & Security › Developer Mode, then restart the iPhone.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa el Modo de desarrollador: Configuración › Privacidad y seguridad › Modo de desarrollador, y reinicia el iPhone."
+          }
+        }
+      }
+    },
+    "Wait here": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperar aquí"
+          }
+        }
+      }
+    },
+    "Waiting at a stop · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando en la parada · %@"
+          }
+        }
+      }
+    },
+    "Waiting for the bridge": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando al puente"
+          }
+        }
+      }
+    },
+    "Walk": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caminar"
+          }
+        }
+      }
+    },
+    "Walks up and down the aisles, stopping at shelves and now and then for longer.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorre los pasillos, se detiene en los estantes y de vez en cuando se queda más tiempo."
+          }
+        }
+      }
+    },
+    "Wander": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deambular"
+          }
+        }
+      }
+    },
+    "Wander area": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Área para deambular"
+          }
+        }
+      }
+    },
+    "Wander here": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deambular aquí"
+          }
+        }
+      }
+    },
+    "Wandering": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deambulando"
+          }
+        }
+      }
+    },
+    "Wandering · staying put": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deambulando · quieto"
+          }
+        }
+      }
+    },
+    "You're offline": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tienes conexión"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
