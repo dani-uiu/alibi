@@ -48,3 +48,16 @@ data class SimulatedRoute(
         val EMPTY = SimulatedRoute(emptyList())
     }
 }
+
+/**
+ * The same stops in the opposite order. Leg settings (mode, speed, pace) belong to the
+ * stop a leg starts from, so they move with their leg: the leg B→A gets what A→B had.
+ */
+fun List<Waypoint>.reversedRoute(): List<Waypoint> {
+    if (size < 2) return this
+    val n = size
+    return reversed().mapIndexed { i, wp ->
+        val leg = if (i < n - 1) this[n - 2 - i] else wp
+        wp.copy(modeToNext = leg.modeToNext, speedKmHToNext = leg.speedKmHToNext, isSmartDrive = leg.isSmartDrive)
+    }
+}

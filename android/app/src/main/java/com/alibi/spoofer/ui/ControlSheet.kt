@@ -5,7 +5,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,21 +26,23 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.LocationOff
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -47,25 +52,26 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -103,6 +109,8 @@ class SheetActions(
     val onPickPlace: (CustomLocation) -> Unit,
     val onDeletePlace: (CustomLocation) -> Unit,
     val onGrantPermission: () -> Unit,
+    /** "About phone", where Build number turns Developer options on. */
+    val onOpenAboutPhone: () -> Unit,
     val onOpenDeveloperOptions: () -> Unit,
     val onDismissError: () -> Unit,
     val onWaitClick: (Int) -> Unit,
@@ -110,9 +118,8 @@ class SheetActions(
     val onRemoveStop: (Int) -> Unit,
     val onLegMode: (Int, RouteMode) -> Unit,
     val onLegSpeed: (Int, Double) -> Unit,
-    val onLegSmart: (Int, Boolean) -> Unit,
-    val onAllSpeeds: (Double) -> Unit,
     val onGlobalSmart: (Boolean) -> Unit,
+    val onReverseRoute: () -> Unit,
     val onStartWander: () -> Unit,
     val onWanderStyle: (WanderStyle) -> Unit,
     /** Radius in metres; `commit` is true when the slider is released. */
@@ -133,6 +140,17 @@ fun SheetHeader(ui: UiState, spoofer: SpooferState, actions: SheetActions) {
                 .size(width = 36.dp, height = 4.dp)
                 .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), CircleShape)
         )
+
+        // Setup first: nothing works until it's done, so it sits where it's always visible.
+        if (!ui.isSetupDone) {
+            SetupCard(ui, actions)
+            Spacer(Modifier.height(12.dp))
+        }
+
+        // The three modes live in the part of the sheet that never collapses,
+        // so Route and Wander can be found without dragging the sheet up.
+        ModeSwitcher(ui.mode, actions.onModeChange)
+        Spacer(Modifier.height(14.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             StatusIcon(ui, spoofer)
@@ -166,6 +184,141 @@ fun SheetHeader(ui: UiState, spoofer: SpooferState, actions: SheetActions) {
             )
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ModeSwitcher(mode: SpooferMode, onModeChange: (SpooferMode) -> Unit) {
+    val modes = listOf(
+        Triple(SpooferMode.SINGLE, R.string.mode_teleport, Icons.Rounded.Place),
+        Triple(SpooferMode.ROUTE, R.string.mode_route, Icons.Rounded.Route),
+        Triple(SpooferMode.WANDER, R.string.mode_wander, Icons.Rounded.Explore)
+    )
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        modes.forEachIndexed { i, (m, label, icon) ->
+            SegmentedButton(
+                selected = mode == m,
+                onClick = { onModeChange(m) },
+                shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                icon = { Icon(icon, null, Modifier.size(18.dp)) },
+                label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            )
+        }
+    }
+}
+
+/**
+ * The three things Android needs, as a checklist that ticks itself off when you come back
+ * from Settings. Only the next step shows its explanation and button.
+ */
+@Composable
+private fun SetupCard(ui: UiState, actions: SheetActions) {
+    val permissionDone = ui.hasLocationPermission
+    val mockDone = ui.isMockAppSet
+    val devDone = mockDone || ui.isDevOptionsOn
+    val done = listOf(permissionDone, devDone, mockDone)
+    val current = done.indexOfFirst { !it }
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.setup_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    stringResource(R.string.setup_progress, done.count { it }, done.size),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            SetupStep(
+                number = 1,
+                title = stringResource(R.string.setup_step_permission),
+                description = stringResource(R.string.setup_step_permission_desc),
+                done = permissionDone,
+                active = current == 0,
+                action = stringResource(R.string.action_allow),
+                onAction = actions.onGrantPermission
+            )
+            SetupStep(
+                number = 2,
+                title = stringResource(R.string.setup_step_dev),
+                description = stringResource(R.string.setup_step_dev_desc),
+                done = devDone,
+                active = current == 1,
+                action = stringResource(R.string.action_open_about_phone),
+                onAction = actions.onOpenAboutPhone
+            )
+            SetupStep(
+                number = 3,
+                title = stringResource(R.string.setup_step_mock),
+                description = stringResource(R.string.setup_step_mock_desc),
+                done = mockDone,
+                active = current == 2,
+                action = stringResource(R.string.open_developer_options),
+                onAction = actions.onOpenDeveloperOptions
+            )
+        }
+    }
+}
+
+@Composable
+private fun SetupStep(
+    number: Int,
+    title: String,
+    description: String,
+    done: Boolean,
+    active: Boolean,
+    action: String,
+    onAction: () -> Unit
+) {
+    Row(verticalAlignment = Alignment.Top) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(24.dp)
+                .background(
+                    when {
+                        done -> LiveGreen
+                        active -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.outlineVariant
+                    },
+                    CircleShape
+                )
+        ) {
+            if (done) {
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+            } else {
+                Text(
+                    number.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+            )
+            if (active) {
+                Text(
+                    description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
+                FilledTonalButton(onClick = onAction) { Text(action) }
+            }
+        }
     }
 }
 
@@ -304,12 +457,12 @@ private fun PrimaryAction(ui: UiState, spoofer: SpooferState, actions: SheetActi
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.stop))
         }
-        ui.mode == SpooferMode.WANDER -> Button(onClick = actions.onStartWander, enabled = ui.wanderCenter != null) {
+        ui.mode == SpooferMode.WANDER -> Button(onClick = actions.onStartWander, enabled = ui.wanderCenter != null && ui.isSetupDone) {
             Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.start))
         }
-        ui.mode == SpooferMode.SINGLE -> Button(onClick = actions.onStartSingle, enabled = ui.singleTarget != null) {
+        ui.mode == SpooferMode.SINGLE -> Button(onClick = actions.onStartSingle, enabled = ui.singleTarget != null && ui.isSetupDone) {
             Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.teleport))
@@ -317,7 +470,7 @@ private fun PrimaryAction(ui: UiState, spoofer: SpooferState, actions: SheetActi
         ui.routeError && ui.waypoints.size >= 2 -> FilledTonalButton(onClick = actions.onRetryRoute) {
             Text(stringResource(R.string.retry))
         }
-        else -> Button(onClick = actions.onStartRoute, enabled = ui.canStartRoute) {
+        else -> Button(onClick = actions.onStartRoute, enabled = ui.canStartRoute && ui.isSetupDone) {
             if (ui.isCalculatingRoute) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
             } else {
@@ -331,15 +484,14 @@ private fun PrimaryAction(ui: UiState, spoofer: SpooferState, actions: SheetActi
 
 // ------------------------------------------------------------------- body (scrolls)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SheetBody(ui: UiState, spoofer: SpooferState, actions: SheetActions) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Setup & errors first: nothing works without them.
         spoofer.error?.let { error ->
+            val notAllowed = error == SpoofError.MOCK_NOT_ALLOWED
             NoticeCard(
                 icon = Icons.Rounded.ErrorOutline,
                 title = stringResource(R.string.error_title),
@@ -350,44 +502,17 @@ fun SheetBody(ui: UiState, spoofer: SpooferState, actions: SheetActions) {
                         SpoofError.NO_ROUTE -> R.string.error_no_route
                     }
                 ),
-                action = stringResource(R.string.dismiss),
-                onAction = actions.onDismissError
+                // When there's a fix, offer it right there instead of just "Dismiss".
+                action = stringResource(if (notAllowed) R.string.open_developer_options else R.string.dismiss),
+                onAction = if (notAllowed) {
+                    {
+                        actions.onDismissError()
+                        actions.onOpenDeveloperOptions()
+                    }
+                } else actions.onDismissError,
+                secondaryAction = if (notAllowed) stringResource(R.string.dismiss) else null,
+                onSecondaryAction = actions.onDismissError
             )
-        }
-        if (!ui.hasLocationPermission) {
-            NoticeCard(
-                icon = Icons.Rounded.LocationOff,
-                title = stringResource(R.string.setup_permission_title),
-                body = stringResource(R.string.setup_permission_body),
-                action = stringResource(R.string.grant),
-                onAction = actions.onGrantPermission
-            )
-        }
-        if (!ui.isMockAppSet) {
-            NoticeCard(
-                icon = Icons.Rounded.Warning,
-                title = stringResource(R.string.setup_mock_title),
-                body = stringResource(R.string.setup_mock_body),
-                action = stringResource(R.string.open_developer_options),
-                onAction = actions.onOpenDeveloperOptions
-            )
-        }
-
-        val modes = listOf(
-            Triple(SpooferMode.SINGLE, R.string.mode_teleport, Icons.Rounded.Place),
-            Triple(SpooferMode.ROUTE, R.string.mode_route, Icons.Rounded.Route),
-            Triple(SpooferMode.WANDER, R.string.mode_wander, Icons.Rounded.Explore)
-        )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            modes.forEachIndexed { i, (mode, label, icon) ->
-                SegmentedButton(
-                    selected = ui.mode == mode,
-                    onClick = { actions.onModeChange(mode) },
-                    shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                    icon = { Icon(icon, null, Modifier.size(18.dp)) },
-                    label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                )
-            }
         }
 
         when (ui.mode) {
@@ -400,64 +525,42 @@ fun SheetBody(ui: UiState, spoofer: SpooferState, actions: SheetActions) {
     }
 }
 
+/** "Use my location", plus save and clear once a point is picked. */
 @Composable
-private fun SinglePanel(ui: UiState, actions: SheetActions) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+private fun PointActions(
+    hasPoint: Boolean,
+    actions: SheetActions,
+    onClear: () -> Unit
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
         OutlinedButton(onClick = actions.onUseMyLocation, modifier = Modifier.weight(1f)) {
             Icon(Icons.Rounded.MyLocation, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.use_my_location), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (ui.singleTarget != null) {
-            OutlinedButton(onClick = actions.onClearTarget) {
-                Icon(Icons.Rounded.Close, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.clear))
+        if (hasPoint) {
+            OutlinedIconButton(onClick = actions.onSavePlace) {
+                Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.save_this_place))
+            }
+            OutlinedIconButton(onClick = onClear) {
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear))
             }
         }
     }
 }
 
 @Composable
+private fun SinglePanel(ui: UiState, actions: SheetActions) {
+    PointActions(hasPoint = ui.singleTarget != null, actions = actions, onClear = actions.onClearTarget)
+}
+
+@Composable
 private fun RoutePanel(ui: UiState, actions: SheetActions) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (ui.waypoints.size >= 2) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.AutoAwesome, null, tint = MaterialTheme.colorScheme.tertiary)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.smart_all_title), style = MaterialTheme.typography.labelLarge)
-                            Text(
-                                stringResource(R.string.smart_all_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(checked = ui.isSmartActive, onCheckedChange = actions.onGlobalSmart)
-                    }
-                    if (!ui.isSmartActive) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            stringResource(R.string.speed_all_legs),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        SpeedSlider(
-                            value = ui.waypoints.first().speedKmHToNext,
-                            range = 1f..150f,
-                            enabled = true,
-                            onCommit = actions.onAllSpeeds
-                        )
-                    }
-                }
-            }
-        }
-
         if (ui.waypoints.isEmpty()) {
             Text(
                 stringResource(R.string.route_empty_hint),
@@ -467,29 +570,71 @@ private fun RoutePanel(ui: UiState, actions: SheetActions) {
         } else {
             RouteEditor(
                 waypoints = ui.waypoints,
+                smart = ui.isGlobalSmart,
                 onWaitClick = actions.onWaitClick,
                 onMove = actions.onMoveStop,
                 onRemove = actions.onRemoveStop,
                 onLegMode = actions.onLegMode,
-                onLegSpeed = actions.onLegSpeed,
-                onLegSmart = actions.onLegSmart
+                onLegSpeed = actions.onLegSpeed
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        if (ui.waypoints.size >= 2) PaceSelector(ui.isGlobalSmart, actions.onGlobalSmart)
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             OutlinedButton(onClick = actions.onUseMyLocation, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Rounded.MyLocation, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.start_from_my_location), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (ui.waypoints.size >= 2) {
+                OutlinedIconButton(onClick = actions.onReverseRoute) {
+                    Icon(Icons.Rounded.SwapVert, contentDescription = stringResource(R.string.reverse_route))
+                }
+            }
             if (ui.waypoints.isNotEmpty()) {
-                OutlinedButton(onClick = actions.onClearRoute) {
-                    Icon(Icons.Rounded.DeleteSweep, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.clear))
+                OutlinedIconButton(onClick = actions.onClearRoute) {
+                    Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.clear_route))
                 }
             }
         }
+    }
+}
+
+/**
+ * One choice for the whole route: realistic speeds that follow the road, or a fixed
+ * speed per leg. Replaces the old route-wide switch, per-leg switches and settings default.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PaceSelector(smart: Boolean, onChange: (Boolean) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.pace_title), style = MaterialTheme.typography.labelLarge)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            SegmentedButton(
+                selected = smart,
+                onClick = { onChange(true) },
+                shape = SegmentedButtonDefaults.itemShape(0, 2),
+                icon = { Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp)) },
+                label = { Text(stringResource(R.string.pace_realistic), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            )
+            SegmentedButton(
+                selected = !smart,
+                onClick = { onChange(false) },
+                shape = SegmentedButtonDefaults.itemShape(1, 2),
+                icon = { Icon(Icons.Rounded.Speed, null, Modifier.size(18.dp)) },
+                label = { Text(stringResource(R.string.pace_fixed), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            )
+        }
+        Text(
+            stringResource(if (smart) R.string.pace_realistic_desc else R.string.pace_fixed_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -536,30 +681,10 @@ private fun WanderPanel(ui: UiState, actions: SheetActions) {
 
                 Spacer(Modifier.height(4.dp))
                 RadiusSlider(ui.wanderRadiusM, actions.onWanderRadius)
-                if (ui.wanderStyle.indoor) {
-                    Text(
-                        stringResource(R.string.wander_indoor_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = actions.onUseMyLocation, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Rounded.MyLocation, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.use_my_location), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (ui.wanderCenter != null) {
-                OutlinedButton(onClick = actions.onClearWander) {
-                    Icon(Icons.Rounded.Close, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.clear))
-                }
-            }
-        }
+        PointActions(hasPoint = ui.wanderCenter != null, actions = actions, onClear = actions.onClearWander)
     }
 }
 
@@ -635,7 +760,7 @@ private fun SavedPlaces(places: List<CustomLocation>, actions: SheetActions) {
             TextButton(onClick = actions.onSavePlace) {
                 Icon(Icons.Rounded.BookmarkAdd, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.save_place))
+                Text(stringResource(R.string.add_place))
             }
         }
         if (places.isEmpty()) {
@@ -650,28 +775,69 @@ private fun SavedPlaces(places: List<CustomLocation>, actions: SheetActions) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 places.forEach { place ->
-                    InputChip(
-                        selected = false,
-                        onClick = { actions.onPickPlace(place) },
-                        label = { Text("${place.emoji} ${place.name}") },
-                        trailingIcon = {
-                            IconButton(onClick = { actions.onDeletePlace(place) }, modifier = Modifier.size(24.dp)) {
-                                Icon(
-                                    Icons.Rounded.Close,
-                                    contentDescription = stringResource(R.string.cd_delete_place, place.name),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    )
+                    PlaceChip(place, onPick = { actions.onPickPlace(place) }, onDelete = { actions.onDeletePlace(place) })
                 }
             }
+            Text(
+                stringResource(R.string.saved_places_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/**
+ * Tap to use, long-press to delete. The old tiny "×" sat right next to the label,
+ * so reaching for a place could delete it instead.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PlaceChip(place: CustomLocation, onPick: () -> Unit, onDelete: () -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val deleteLabel = stringResource(R.string.cd_delete_place, place.name)
+    Box {
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Text(
+                "${place.emoji} ${place.name}",
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                modifier = Modifier
+                    .combinedClickable(
+                        onClick = onPick,
+                        onLongClick = { menuOpen = true },
+                        onLongClickLabel = deleteLabel
+                    )
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            )
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(deleteLabel) },
+                leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null) },
+                onClick = {
+                    menuOpen = false
+                    onDelete()
+                }
+            )
         }
     }
 }
 
 @Composable
-private fun NoticeCard(icon: ImageVector, title: String, body: String, action: String, onAction: () -> Unit) {
+private fun NoticeCard(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    action: String,
+    onAction: () -> Unit,
+    secondaryAction: String? = null,
+    onSecondaryAction: () -> Unit = {}
+) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -687,7 +853,10 @@ private fun NoticeCard(icon: ImageVector, title: String, body: String, action: S
             }
             Spacer(Modifier.height(6.dp))
             Text(body, style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) { Text(action) }
+            Row(Modifier.align(Alignment.End)) {
+                if (secondaryAction != null) TextButton(onClick = onSecondaryAction) { Text(secondaryAction) }
+                TextButton(onClick = onAction) { Text(action) }
+            }
         }
     }
 }

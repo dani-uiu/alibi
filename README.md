@@ -8,6 +8,12 @@
 
 ##  Key Features
 
+  **Guided Setup**
+  - A three-step checklist (location access, Developer options, mock location app) that ticks itself off when you come back from Settings, with a button that opens the right screen for each step.
+
+  **Readable Places**
+  - Points you tap on the map get a street or place name (via Nominatim) instead of only coordinates, for single points, wander areas and route stops.
+
   **Instant Single-Point Teleportation**
   - Spoof your location to any coordinate worldwide with one tap or by entering precise latitude and longitude.
 
@@ -27,6 +33,8 @@
 
   **Multi-Stop Route Simulation**
   - Plan complex routes with unlimited waypoints and custom per-leg travel modes (Car, Walking, or Direct Line).
+  - One pace choice for the whole route: **Realistic** (Smart Drive/Walk, the default) or **Fixed speed** per leg. The choice is remembered.
+  - Reverse a route in one tap for the way back.
   - Configure customizable stationary wait durations at individual stops.
 
   **Anti-Detection GPS Jitter & Telemetry**
@@ -36,11 +44,11 @@
   - Built with an Android Foreground Service and Partial WakeLock management, ensuring continuous, uninterrupted location spoofing even when the device screen is off or the app is in the background.
 
   **Settings**
-  - Theme (automatic, light or dark), wallpaper colors on Android 12+, dark map, Smart pace by default and realistic GPS noise on or off. Open them from the ⋮ menu.
+  - Theme (automatic, light or dark), wallpaper colors on Android 12+, dark map and realistic GPS noise on or off. Open them from the ⋮ menu.
 
   **Nominatim Place Search & Custom Favorites**
   - Search global places and addresses using OpenStreetMap's Nominatim geocoding service.
-  - Save frequently used coordinates as custom favorites with emojis for instant recall.
+  - Save frequently used coordinates as custom favorites with emojis for instant recall. Tap a saved place to use it; touch and hold it to delete it (with undo).
 
 ---
 
@@ -90,7 +98,7 @@ How a route plays: the ViewModel builds a `SimulatedRoute` (one point per second
 ##  Privacy
 
 - Saved places stay on the device. They are excluded from Google cloud backup (they can contain addresses like "Home") but move with a direct phone-to-phone transfer.
-- Search text and route coordinates are sent to the public OpenStreetMap services listed above, identified only by the app name and version.
+- Search text, route coordinates and points you tap on the map (to look up their street name) are sent to the public OpenStreetMap services listed above, identified only by the app name and version.
 - No analytics, no accounts, no ads.
 
 ---

@@ -3,6 +3,7 @@ package com.alibi.spoofer.ui
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -173,6 +175,7 @@ fun SaveLocationDialog(
 
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.app_name) + " " + BuildConfig.VERSION_NAME) },
@@ -181,8 +184,16 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.about_data), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("github.com/dani-uiu/alibi", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary)
+                TextButton(
+                    onClick = {
+                        try {
+                            uriHandler.openUri("https://github.com/dani-uiu/alibi")
+                        } catch (_: Exception) {
+                            // No browser installed
+                        }
+                    },
+                    contentPadding = PaddingValues(0.dp)
+                ) { Text(stringResource(R.string.open_github)) }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } }

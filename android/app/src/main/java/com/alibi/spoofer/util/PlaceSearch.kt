@@ -122,6 +122,24 @@ object PlaceSearch {
         }
     }
 
+    /**
+     * Short, human name for a point the user tapped on the map ("Av. Juárez 12",
+     * "Parque México"), or null if there isn't one or the lookup failed.
+     * Uses Nominatim's reverse geocoder, so it shares the one-request-per-second slot.
+     */
+    suspend fun reverse(point: LatLng): String? = withContext(Dispatchers.IO) {
+        waitForNominatimSlot()
+        val url = String.format(
+            Locale.US,
+            "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=%.6f&lon=%.6f",
+            point.latitude, point.longitude
+        )
+        when (val res = Http.get(url, acceptLanguage = Locale.getDefault().toLanguageTag())) {
+            is HttpResult.Failed -> null
+            is HttpResult.Ok -> parseReverse(res.body)
+        }
+    }
+
     /** Photon only supports a few result languages; otherwise let it return local names. */
     private fun photonLanguage(): String? =
         Locale.getDefault().language.takeIf { it in setOf("en", "de", "fr") }
@@ -200,6 +218,24 @@ object PlaceSearch {
                 else -> PlaceKind.POI
             }
             PlaceResult(name, secondary, LatLng(lat, lng), kind)
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Picks the most recognisable short name from a Nominatim reverse result. */
+    internal fun parseReverse(json: String): String? = try {
+        val o = JSONObject(json)
+        if (o.has("error")) {
+            null
+        } else {
+            val a = o.optJSONObject("address") ?: JSONObject()
+            val road = a.str("road") ?: a.str("pedestrian") ?: a.str("footway") ?: a.str("path")
+            val street = road?.let { r -> a.str("house_number")?.let { "$r $it" } ?: r }
+            val area = a.str("neighbourhood") ?: a.str("suburb") ?: a.str("quarter")
+            val city = a.str("city") ?: a.str("town") ?: a.str("village") ?: a.str("municipality")
+            o.str("name") ?: street ?: area ?: city
+                ?: o.optString("display_name").substringBefore(',').trim().ifBlank { null }
         }
     } catch (_: Exception) {
         null

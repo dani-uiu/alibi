@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.GpsFixed
@@ -111,13 +110,6 @@ fun SettingsSheet(
             HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
 
             SectionLabel(stringResource(R.string.settings_simulation))
-            SwitchRow(
-                icon = Icons.Rounded.AutoAwesome,
-                title = stringResource(R.string.settings_smart_default),
-                description = stringResource(R.string.settings_smart_default_desc),
-                checked = settings.smartByDefault,
-                onCheckedChange = { v -> onChange { it.copy(smartByDefault = v) } }
-            )
             SwitchRow(
                 icon = Icons.Rounded.GpsFixed,
                 title = stringResource(R.string.settings_gps_noise),

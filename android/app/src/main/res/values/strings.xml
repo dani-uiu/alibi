@@ -12,7 +12,6 @@
     <string name="dismiss">Dismiss</string>
     <string name="undo">Undo</string>
     <string name="remove">Remove</string>
-    <string name="grant">Grant access</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
     <string name="teleport">Teleport</string>
@@ -67,10 +66,6 @@
     </plurals>
 
     <!-- Setup & errors -->
-    <string name="setup_permission_title">Location access needed</string>
-    <string name="setup_permission_body">Alibi needs location access to show where you really are and to set a simulated location.</string>
-    <string name="setup_mock_title">Finish setup</string>
-    <string name="setup_mock_body">1. Turn on Developer options (Settings › About phone › tap Build number 7 times).\n2. In Developer options, open \"Select mock location app\" and choose Alibi.</string>
     <string name="open_developer_options">Open Developer options</string>
     <string name="error_title">Simulation stopped</string>
     <string name="error_mock_not_allowed">Alibi isn\'t set as the mock location app. Select it in Developer options and try again.</string>
@@ -93,16 +88,7 @@
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="cd_stop_options">Stop options</string>
-    <string name="cd_expand">Expand</string>
-    <string name="cd_collapse">Collapse</string>
-    <string name="smart">Smart</string>
-    <string name="smart_title">Smart pace</string>
-    <string name="smart_desc_car">Real road speeds, braking for curves, traffic lights and junctions</string>
-    <string name="smart_desc_walk">Personal pace, waits at crossings, short pauses and natural drift</string>
-    <string name="smart_desc_line">Adaptive pace along a straight line</string>
-    <string name="smart_all_title">Smart pace for all legs</string>
-    <string name="smart_all_desc">Speeds adapt to the road instead of staying fixed</string>
-    <string name="speed_all_legs">Speed for all legs</string>
+    <string name="smart">Realistic</string>
 
     <!-- Wait dialog -->
     <string name="wait_dialog_title">Wait at this stop</string>
@@ -115,7 +101,6 @@
     <!-- Saved places -->
     <string name="saved_places">Saved places</string>
     <string name="saved_places_empty">Save places you use often to jump to them with one tap.</string>
-    <string name="save_place">Save</string>
     <string name="save_place_title">Save place</string>
     <string name="place_name">Name</string>
     <string name="place_name_hint">e.g. Office, Gym, Café</string>
@@ -159,8 +144,8 @@
     <string name="wander_style_home">Home</string>
     <string name="wander_style_store">Store</string>
     <string name="wander_style_outdoors">Outdoors</string>
-    <string name="wander_desc_home">Moves between a few rooms and stays a while in each, like a normal day at home.</string>
-    <string name="wander_desc_store">Walks up and down the aisles, stopping at shelves and now and then for longer.</string>
+    <string name="wander_desc_home">Moves between a few rooms and stays a while in each, like a normal day at home. The GPS also looks like it does indoors: less accurate.</string>
+    <string name="wander_desc_store">Walks up and down the aisles, stopping at shelves and now and then for longer. The GPS also looks like it does indoors: less accurate.</string>
     <string name="wander_desc_outdoors">A relaxed stroll around the area with the occasional stop.</string>
     <string name="wander_area_size">Area size</string>
     <string name="wander_radius_value">%1$d m radius</string>
@@ -169,7 +154,6 @@
     <string name="wander_area">Wander area</string>
     <string name="wander_summary">%1$s · %2$d m around</string>
     <string name="wander_here">Wander here</string>
-    <string name="wander_indoor_note">Indoor styles also make the GPS fix look like it does indoors: less accurate, drifting a few meters.</string>
     <string name="notif_wander_starting">Starting to wander…</string>
     <string name="notif_wandering">Wandering within %1$d m · %2$d min</string>
     <string name="settings_title">Settings</string>
@@ -183,8 +167,33 @@
     <string name="settings_dark_map">Dark map</string>
     <string name="settings_dark_map_desc">Darken the map when the app is in dark theme</string>
     <string name="settings_simulation">Simulation</string>
-    <string name="settings_smart_default">Smart pace by default</string>
-    <string name="settings_smart_default_desc">New routes start with Smart pace on</string>
     <string name="settings_gps_noise">Realistic GPS noise</string>
     <string name="settings_gps_noise_desc">Small jitter and changing accuracy, like a real receiver</string>
+
+    <!-- Setup checklist -->
+    <string name="setup_title">Set up Alibi</string>
+    <string name="setup_progress">%1$d of %2$d done</string>
+    <string name="setup_step_permission">Allow location access</string>
+    <string name="setup_step_permission_desc">So the map can show where you really are.</string>
+    <string name="setup_step_dev">Turn on Developer options</string>
+    <string name="setup_step_dev_desc">In About phone, tap Build number 7 times. Then come back here.</string>
+    <string name="setup_step_mock">Choose Alibi as the mock location app</string>
+    <string name="setup_step_mock_desc">In Developer options, open "Select mock location app" and pick Alibi. Then come back here.</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_open_about_phone">Open About phone</string>
+
+    <!-- Route pace & tools -->
+    <string name="pace_title">Pace</string>
+    <string name="pace_realistic">Realistic</string>
+    <string name="pace_fixed">Fixed speed</string>
+    <string name="pace_realistic_desc">Speed follows the road: it brakes for curves, lights and junctions, and on foot it waits at crossings.</string>
+    <string name="pace_fixed_desc">Each leg goes at the speed you set.</string>
+    <string name="reverse_route">Reverse route</string>
+    <string name="clear_route">Clear route</string>
+
+    <!-- Saved places & about -->
+    <string name="save_this_place">Save this place</string>
+    <string name="add_place">Add</string>
+    <string name="saved_places_hint">Touch and hold a place to delete it.</string>
+    <string name="open_github">View on GitHub</string>
 </resources>

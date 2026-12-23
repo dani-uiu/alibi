@@ -70,4 +70,30 @@ class PlaceSearchTest {
         val outcome = PlaceSearch.autocomplete("ab", null)
         assertEquals(SearchOutcome.Results(emptyList()), outcome)
     }
+
+    @Test
+    fun reverseUsesPlaceNameFirst() {
+        val json = """{"name":"Parque México","address":{"road":"Avenida México","suburb":"Hipódromo","city":"Ciudad de México"},
+            "display_name":"Parque México, Avenida México, Hipódromo"}"""
+        assertEquals("Parque México", PlaceSearch.parseReverse(json))
+    }
+
+    @Test
+    fun reverseFallsBackToStreetAndNumber() {
+        val json = """{"name":"","address":{"road":"Calle Madero","house_number":"12","suburb":"Centro"},
+            "display_name":"12, Calle Madero, Centro"}"""
+        assertEquals("Calle Madero 12", PlaceSearch.parseReverse(json))
+    }
+
+    @Test
+    fun reverseFallsBackToNeighbourhood() {
+        val json = """{"address":{"suburb":"Juriquilla","city":"Querétaro"},"display_name":"Juriquilla, Querétaro"}"""
+        assertEquals("Juriquilla", PlaceSearch.parseReverse(json))
+    }
+
+    @Test
+    fun reverseErrorOrJunkGivesNull() {
+        assertNull(PlaceSearch.parseReverse("""{"error":"Unable to geocode"}"""))
+        assertNull(PlaceSearch.parseReverse("not json"))
+    }
 }

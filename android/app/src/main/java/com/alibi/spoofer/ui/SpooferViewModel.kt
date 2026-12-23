@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
+import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
@@ -31,6 +32,7 @@ import com.alibi.spoofer.util.SimulatedRoute
 import com.alibi.spoofer.util.WanderStyle
 import com.alibi.spoofer.util.WanderZone
 import com.alibi.spoofer.util.Waypoint
+import com.alibi.spoofer.util.reversedRoute
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -67,6 +69,8 @@ data class UiState(
     val savedPlaces: List<CustomLocation> = emptyList(),
     val isMockAppSet: Boolean = true,
     val hasLocationPermission: Boolean = false,
+    /** Developer options are switched on (the step before choosing the mock location app). */
+    val isDevOptionsOn: Boolean = true,
     val realLocation: LatLng? = null,
     val followLocation: Boolean = false,
     val wanderCenter: LatLng? = null,
@@ -79,6 +83,9 @@ data class UiState(
         get() = wanderCenter?.let { WanderZone(it, wanderRadiusM.toDouble(), wanderStyle) }
 
     val isSmartActive: Boolean get() = isGlobalSmart || waypoints.any { it.isSmartDrive }
+
+    /** Everything Android needs before a location can be simulated. */
+    val isSetupDone: Boolean get() = hasLocationPermission && isMockAppSet
 
     /** Route is calculated, up to date, and can be played. */
     val canStartRoute: Boolean
@@ -120,6 +127,15 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
 
     private var routeJob: Job? = null
     private var searchJob: Job? = null
+    /** Address lookup for the single point or wander centre; only the latest one matters. */
+    private var nameJob: Job? = null
+
+    /**
+     * Zoom out to the whole route after the next calculation. Only for stops added from
+     * search, saved places or "my location": when you're tapping stops on the map,
+     * jumping the camera after every tap gets in the way of the next one.
+     */
+    private var fitNextRoute = false
 
     /** Last known map centre, used to bias search toward what the user is looking at. */
     private var mapCenter: LatLng? = null
@@ -130,7 +146,7 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
         _state.update {
             it.copy(
                 savedPlaces = CustomLocationRepository.getCustomLocations(context),
-                isGlobalSmart = prefs.smartByDefault,
+                isGlobalSmart = prefs.smartPace,
                 wanderStyle = prefs.wanderStyle,
                 wanderRadiusM = prefs.wanderRadiusM
             )
@@ -140,15 +156,7 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------------------------------------------------------- settings
 
-    fun updateSettings(transform: (AppSettings) -> AppSettings) {
-        val before = SettingsRepository.settings.value
-        SettingsRepository.update(transform)
-        val after = SettingsRepository.settings.value
-        // Turning the default on/off also applies to a route that hasn't started yet.
-        if (before.smartByDefault != after.smartByDefault && !spooferState.value.isRunning) {
-            setGlobalSmart(after.smartByDefault)
-        }
-    }
+    fun updateSettings(transform: (AppSettings) -> AppSettings) = SettingsRepository.update(transform)
 
     // ---------------------------------------------------------------- system status
 
@@ -157,7 +165,8 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
         _state.update {
             it.copy(
                 hasLocationPermission = hasLocationPermission(),
-                isMockAppSet = isMockLocationAppSet()
+                isMockAppSet = isMockLocationAppSet(),
+                isDevOptionsOn = isDevOptionsOn()
             )
         }
     }
@@ -165,6 +174,12 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
     private fun hasLocationPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun isDevOptionsOn(): Boolean = try {
+        Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0
+    } catch (_: Exception) {
+        true // can't tell: don't block the next step
+    }
 
     private fun isMockLocationAppSet(): Boolean {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
@@ -213,8 +228,14 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
     /** Tap on map, search result, saved place, or typed coordinates. */
     fun selectPoint(latLng: LatLng, label: String? = null, center: Boolean = true) {
         when (_state.value.mode) {
-            SpooferMode.SINGLE -> _state.update { it.copy(singleTarget = latLng, singleTargetLabel = label) }
-            SpooferMode.WANDER -> _state.update { it.copy(wanderCenter = latLng, wanderCenterLabel = label) }
+            SpooferMode.SINGLE -> {
+                _state.update { it.copy(singleTarget = latLng, singleTargetLabel = label) }
+                if (label == null) lookUpName(latLng, SpooferMode.SINGLE)
+            }
+            SpooferMode.WANDER -> {
+                _state.update { it.copy(wanderCenter = latLng, wanderCenterLabel = label) }
+                if (label == null) lookUpName(latLng, SpooferMode.WANDER)
+            }
             SpooferMode.ROUTE -> {
                 val previous = _state.value.waypoints.lastOrNull()
                 val wp = Waypoint(
@@ -223,16 +244,47 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
                     // New stops inherit how the previous leg was being travelled.
                     modeToNext = previous?.modeToNext ?: RouteMode.CAR_RIDE,
                     speedKmHToNext = previous?.speedKmHToNext ?: RouteMode.CAR_RIDE.defaultSpeedKmH.toDouble(),
-                    isSmartDrive = previous?.isSmartDrive ?: _state.value.isGlobalSmart
+                    isSmartDrive = _state.value.isGlobalSmart
                 )
+                if (center) fitNextRoute = true
                 setWaypoints(_state.value.waypoints + wp)
+                if (label == null) lookUpStopName(wp.id, latLng)
             }
         }
         if (center) {
-            if (_state.value.mode == SpooferMode.WANDER) {
-                send(UiCommand.FitZone(latLng, _state.value.wanderRadiusM.toDouble()))
-            } else {
-                send(UiCommand.CenterOn(latLng))
+            when {
+                _state.value.mode == SpooferMode.WANDER ->
+                    send(UiCommand.FitZone(latLng, _state.value.wanderRadiusM.toDouble()))
+                // With two or more stops the camera fits the whole route once it's calculated.
+                _state.value.mode == SpooferMode.ROUTE && _state.value.waypoints.size >= 2 -> Unit
+                else -> send(UiCommand.CenterOn(latLng))
+            }
+        }
+    }
+
+    /** Replaces "Selected point" with a street or place name once Nominatim answers. */
+    private fun lookUpName(point: LatLng, mode: SpooferMode) {
+        nameJob?.cancel()
+        nameJob = viewModelScope.launch {
+            val name = PlaceSearch.reverse(point) ?: return@launch
+            _state.update {
+                when {
+                    mode == SpooferMode.SINGLE && it.singleTarget == point && it.singleTargetLabel == null ->
+                        it.copy(singleTargetLabel = name)
+                    mode == SpooferMode.WANDER && it.wanderCenter == point && it.wanderCenterLabel == null ->
+                        it.copy(wanderCenterLabel = name)
+                    else -> it
+                }
+            }
+        }
+    }
+
+    /** Names a tapped route stop. Only the label changes, so the route isn't recalculated. */
+    private fun lookUpStopName(id: String, point: LatLng) {
+        viewModelScope.launch {
+            val name = PlaceSearch.reverse(point) ?: return@launch
+            _state.update { s ->
+                s.copy(waypoints = s.waypoints.map { if (it.id == id && it.label == null) it.copy(label = name) else it })
             }
         }
     }
@@ -247,8 +299,9 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
                         label = context.getString(R.string.my_location),
                         isSmartDrive = _state.value.isGlobalSmart
                     )
+                    fitNextRoute = true
                     setWaypoints(listOf(wp) + _state.value.waypoints)
-                    send(UiCommand.CenterOn(loc))
+                    if (_state.value.waypoints.size < 2) send(UiCommand.CenterOn(loc))
                 } else {
                     selectPoint(loc, context.getString(R.string.my_location))
                 }
@@ -259,6 +312,7 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun clearTarget() {
+        nameJob?.cancel()
         _state.update { it.copy(singleTarget = null, singleTargetLabel = null) }
     }
 
@@ -280,6 +334,7 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun clearWanderCenter() {
+        nameJob?.cancel()
         _state.update { it.copy(wanderCenter = null, wanderCenterLabel = null) }
     }
 
@@ -317,6 +372,13 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
         setWaypoints(list)
     }
 
+    /** Swap start and destination (and everything in between), e.g. for the way back. */
+    fun reverseRoute() {
+        val list = _state.value.waypoints
+        if (list.size < 2) return
+        setWaypoints(list.reversedRoute())
+    }
+
     fun setWaitTime(index: Int, seconds: Int) =
         editWaypoint(index) { it.copy(waitTimeSeconds = seconds.coerceIn(0, Waypoint.MAX_WAIT_SECONDS)) }
 
@@ -330,17 +392,13 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
     /** Called when a speed slider is released, not on every drag tick. */
     fun setLegSpeed(index: Int, kmh: Double) = editWaypoint(index) { it.copy(speedKmHToNext = kmh) }
 
-    fun setLegSmart(index: Int, smart: Boolean) = editWaypoint(index) { it.copy(isSmartDrive = smart) }
-
-    fun setAllSpeeds(kmh: Double) {
-        setWaypoints(_state.value.waypoints.map {
-            it.copy(speedKmHToNext = kmh.coerceIn(it.modeToNext.minSpeedKmH.toDouble(), it.modeToNext.maxSpeedKmH.toDouble()))
-        })
-    }
-
+    /** Realistic pace or fixed speeds, for the whole route. Remembered for next time. */
     fun setGlobalSmart(enabled: Boolean) {
         _state.update { it.copy(isGlobalSmart = enabled) }
-        setWaypoints(_state.value.waypoints.map { it.copy(isSmartDrive = enabled) })
+        SettingsRepository.update { it.copy(smartPace = enabled) }
+        val list = _state.value.waypoints
+        if (list.any { it.isSmartDrive != enabled }) setWaypoints(list.map { it.copy(isSmartDrive = enabled) })
+        else if (list.size >= 2) scheduleRouteCalculation()
     }
 
     private fun editWaypoint(index: Int, transform: (Waypoint) -> Waypoint) {
@@ -373,7 +431,10 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val route = RouteCalculator.calculateComplexRoute(waypoints, _state.value.isGlobalSmart)
                 _state.update { it.copy(route = route, isCalculatingRoute = false, routeError = route.isEmpty) }
-                if (route.points.size >= 2) send(UiCommand.FitRoute(route.points))
+                if (fitNextRoute && route.points.size >= 2) {
+                    fitNextRoute = false
+                    send(UiCommand.FitRoute(route.points))
+                }
                 if (route.fallbackLegs.isNotEmpty()) message(R.string.msg_route_fallback)
             } catch (e: CancellationException) {
                 throw e
@@ -429,7 +490,10 @@ class SpooferViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onSearchResultPicked(result: PlaceResult) {
         selectPoint(result.latLng, result.primaryText)
-        if (_state.value.mode != SpooferMode.WANDER) send(UiCommand.CenterOn(result.latLng, 16.0))
+        val s = _state.value
+        if (s.mode == SpooferMode.SINGLE || (s.mode == SpooferMode.ROUTE && s.waypoints.size < 2)) {
+            send(UiCommand.CenterOn(result.latLng, 16.0))
+        }
         _state.update { it.copy(search = SearchUiState()) }
     }
 

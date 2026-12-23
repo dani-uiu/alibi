@@ -188,6 +188,7 @@ fun SpooferScreen(vm: SpooferViewModel = viewModel()) {
             onPickPlace = { vm.selectPoint(it.latLng, "${it.emoji} ${it.name}") },
             onDeletePlace = vm::deletePlace,
             onGrantPermission = { requestPermissions() },
+            onOpenAboutPhone = { openAboutPhone(context) },
             onOpenDeveloperOptions = { openDeveloperOptions(context) },
             onDismissError = vm::dismissSpooferError,
             onWaitClick = { waitDialogFor = it },
@@ -195,9 +196,8 @@ fun SpooferScreen(vm: SpooferViewModel = viewModel()) {
             onRemoveStop = vm::removeWaypoint,
             onLegMode = vm::setLegMode,
             onLegSpeed = vm::setLegSpeed,
-            onLegSmart = vm::setLegSmart,
-            onAllSpeeds = vm::setAllSpeeds,
             onGlobalSmart = vm::setGlobalSmart,
+            onReverseRoute = vm::reverseRoute,
             onStartWander = vm::startWander,
             onWanderStyle = vm::setWanderStyle,
             onWanderRadius = vm::setWanderRadius,
@@ -355,6 +355,20 @@ fun SpooferScreen(vm: SpooferViewModel = viewModel()) {
             onChange = vm::updateSettings,
             onDismiss = { showSettings = false }
         )
+    }
+}
+
+/** Opens "About phone", where tapping Build number 7 times turns on Developer options. */
+private fun openAboutPhone(context: Context) {
+    for (intent in listOf(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS), Intent(Settings.ACTION_SETTINGS))) {
+        try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        } catch (_: ActivityNotFoundException) {
+            // try the next one
+        } catch (_: SecurityException) {
+            // try the next one
+        }
     }
 }
 

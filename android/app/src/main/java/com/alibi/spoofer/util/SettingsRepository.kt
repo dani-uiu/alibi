@@ -15,8 +15,8 @@ data class AppSettings(
     val dynamicColor: Boolean = false,
     /** Darken map tiles when the app is in dark theme. */
     val darkMap: Boolean = true,
-    /** New routes start with Smart pace switched on. */
-    val smartByDefault: Boolean = false,
+    /** Last pace picked for routes: realistic (Smart) or a fixed speed. Realistic until changed. */
+    val smartPace: Boolean = true,
     /** Add realistic GPS noise (jitter, drifting accuracy) to simulated fixes. */
     val gpsNoise: Boolean = true,
     /** Last wander setup, so it's ready next time. */
@@ -44,7 +44,7 @@ object SettingsRepository {
             themeMode = enumOr(p.getString("theme", null), d.themeMode),
             dynamicColor = p.getBoolean("dynamic_color", d.dynamicColor),
             darkMap = p.getBoolean("dark_map", d.darkMap),
-            smartByDefault = p.getBoolean("smart_default", d.smartByDefault),
+            smartPace = p.getBoolean("smart_pace", d.smartPace),
             gpsNoise = p.getBoolean("gps_noise", d.gpsNoise),
             wanderStyle = enumOr(p.getString("wander_style", null), d.wanderStyle),
             wanderRadiusM = p.getInt("wander_radius", d.wanderRadiusM)
@@ -60,7 +60,7 @@ object SettingsRepository {
             putString("theme", next.themeMode.name)
             putBoolean("dynamic_color", next.dynamicColor)
             putBoolean("dark_map", next.darkMap)
-            putBoolean("smart_default", next.smartByDefault)
+            putBoolean("smart_pace", next.smartPace)
             putBoolean("gps_noise", next.gpsNoise)
             putString("wander_style", next.wanderStyle.name)
             putInt("wander_radius", next.wanderRadiusM)
